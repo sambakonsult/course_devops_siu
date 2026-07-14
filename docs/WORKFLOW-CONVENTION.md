@@ -66,6 +66,7 @@ Invoke a workflow with file arguments:
 ```
 docs/
 ├── WORKFLOW-CONVENTION.md    # this file
+├── QUALITY-REFERENCE.md      # ISO quality criteria reference
 ├── feature-requests/         # input: feature descriptions from stakeholders
 ├── plans/                    # output of /plan-feature
 ├── features/                 # output of /build-feature (per-feature trace)
@@ -75,6 +76,7 @@ docs/
 ├── tests/                    # output of /add-test
 ├── commits/                  # output of /git-commit
 ├── verifications/            # output of /verify-output (metacognition step)
+├── initializations/          # output of /init-projects
 ├── chat-exports/             # input for /propose-workflow
 ├── workflow-proposals/       # output of /propose-workflow
 ├── docker-services/          # output of /add-docker-service
