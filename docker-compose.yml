@@ -1,0 +1,81 @@
+version: "3.8"
+
+services:
+  db-postgres:
+    build: ./db-postgres
+    container_name: siu-db-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: siu
+      POSTGRES_USER: siu
+      POSTGRES_PASSWORD_FILE: /tmp/secret_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-postgres-data:/var/lib/postgresql/data
+    networks:
+      - siu-network
+
+  file-storage-s3:
+    build: ./file-storage-s3
+    container_name: siu-file-storage-s3
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+      - "9191:9191"
+    networks:
+      - siu-network
+
+  backend-symfony-api:
+    build: ./backend-symfony-api
+    container_name: siu-backend-symfony-api
+    restart: unless-stopped
+    depends_on:
+      - db-postgres
+      - file-storage-s3
+    ports:
+      - "8080:80"
+    networks:
+      - siu-network
+
+  frontend-nuxt:
+    build: ./frontend-nuxt
+    container_name: siu-frontend-nuxt
+    restart: unless-stopped
+    depends_on:
+      - backend-symfony-api
+    ports:
+      - "3000:3000"
+    networks:
+      - siu-network
+
+  backoffice-nuxt:
+    build: ./backoffice-nuxt
+    container_name: siu-backoffice-nuxt
+    restart: unless-stopped
+    depends_on:
+      - backend-symfony-api
+    ports:
+      - "3001:3001"
+    networks:
+      - siu-network
+
+  nginx:
+    build: ./nginx
+    container_name: siu-nginx
+    restart: unless-stopped
+    depends_on:
+      - frontend-nuxt
+      - backoffice-nuxt
+      - backend-symfony-api
+    ports:
+      - "80:80"
+    networks:
+      - siu-network
+
+volumes:
+  db-postgres-data:
+
+networks:
+  siu-network:
+    driver: bridge
